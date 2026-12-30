@@ -25,6 +25,7 @@ export async function renderOffice(mount) {
         <span class="fw-bold"><i class="bi bi-buildings text-primary me-1"></i>Virtual Office</span>
         <span id="office-warning" class="badge text-bg-warning d-none"><i class="bi bi-exclamation-triangle me-1"></i>Fallback layout (API unavailable)</span>
       </div>
+      <select id="office-employee-jump" class="form-select form-select-sm" style="width:auto"><option value="">Jump to employee…</option></select>
       <select id="office-zone" class="form-select form-select-sm" style="width:auto"><option value="">All zones</option></select>
       <select id="office-status" class="form-select form-select-sm" style="width:auto">
         <option value="">All states</option>${STATE_LEGEND.map(([s]) => `<option value="${s}">${titleCase(s)}</option>`).join('')}
@@ -100,6 +101,12 @@ export async function renderOffice(mount) {
     const center = layout?.zoneCenters?.get(code);
     if (center) scene.focusOn(center.x, center.z, 2.0);
   });
+  mount.querySelector('#office-employee-jump').addEventListener('change', (e) => {
+    const id = Number(e.target.value);
+    if (!id) return;
+    selectAgent(id);
+    e.target.value = '';
+  });
   mount.querySelector('#office-status').addEventListener('change', () => updateOverlay(labelLayer));
 
   unsubs.push(store.on('realtime:event', (e) => handleRealtimeEvent(e.detail)));
@@ -125,6 +132,15 @@ export async function renderOffice(mount) {
       btn.disabled = false;
       if (res.ok) { toast(`Employee ${action}ed`, 'success'); syncPositions(); }
       else showError(res.err, `Runtime ${action}`);
+    } else if (action === 'move') {
+      const target = btn.dataset.target;
+      btn.disabled = true;
+      const res = await api.post(`/office/agents/${selectedId}/move`, { target })
+        .then(() => ({ ok: true }))
+        .catch((err) => ({ ok: false, err }));
+      btn.disabled = false;
+      if (res.ok) { toast(`Moving employee to ${target}`, 'success'); syncPositions(); }
+      else showError(res.err, `Move to ${target}`);
     }
   });
 
@@ -170,6 +186,7 @@ export async function syncAll(notify = false) {
       await scene.syncPositions(positions, departments);
     }
     populateZoneSelect();
+    populateEmployeeJump();
     renderDetail();
     if (lay?.isFallback) document.querySelector('#office-warning')?.classList.remove('d-none');
     if (notify) toast('Office state synchronized', 'success');
@@ -192,6 +209,13 @@ function populateZoneSelect() {
   const zones = layout.zones || [];
   select.innerHTML = '<option value="">All zones</option>' + zones.map((z) =>
     `<option value="${esc(z.zone_code || z.code)}">${esc(z.name || z.code || z.zone_code)}</option>`).join('');
+}
+
+function populateEmployeeJump() {
+  const select = document.querySelector('#office-employee-jump');
+  if (!select) return;
+  select.innerHTML = '<option value="">Jump to employee…</option>' + (positions || []).map((p) =>
+    `<option value="${esc(p.agent_id ?? p.id)}">${esc(p.name)} (${esc(p.designation || '')})</option>`).join('');
 }
 
 export function ticker(text) {
@@ -390,6 +414,11 @@ function renderDetail() {
         <button class="btn btn-outline-warning" data-action="pause" ${runtime !== 'running' ? 'disabled' : ''}>${icon('pause-circle')} Pause</button>
         <button class="btn btn-outline-primary" data-action="resume" ${runtime !== 'paused' ? 'disabled' : ''}>${icon('play')} Resume</button>
         <button class="btn btn-outline-danger" data-action="stop" ${runtime === 'stopped' ? 'disabled' : ''}>${icon('stop-circle')} Stop</button>
+      </div>
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-outline-secondary" data-action="move" data-target="desk" title="Send to workstation">${icon('laptop')} Desk</button>
+        <button class="btn btn-outline-secondary" data-action="move" data-target="break" title="Send to break room">${icon('cup-hot')} Break</button>
+        <button class="btn btn-outline-secondary" data-action="move" data-target="reception" title="Send to reception">${icon('door-open')} Reception</button>
       </div>
       <button class="btn btn-sm btn-outline-secondary" data-action="focus">${icon('crosshair')} Focus camera</button>
       <button class="btn btn-sm btn-outline-primary" data-action="chat">${icon('chat-dots')} Message employee</button>

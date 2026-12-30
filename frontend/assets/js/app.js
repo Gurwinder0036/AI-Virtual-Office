@@ -1,6 +1,6 @@
 import { api, getToken, getStoredUser, clearSession, setUnauthorizedHandler } from './api.js';
 import { store } from './store.js';
-import { esc, toast, showError, icon, avatarBubble, formatRelative, titleCase } from './ui.js';
+import { esc, toast, showError, icon, avatarBubble, formatRelative, titleCase, modal } from './ui.js';
 import { NAV_ITEMS, startRouter, navigate } from './router.js';
 import { renderLogin, logout } from './auth.js';
 import { connectRealtime, disconnectRealtime, setRefreshCallbacks, emitEvent } from './realtime.js';
@@ -109,6 +109,9 @@ function renderShell() {
           <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebar-toggle" aria-label="Toggle menu">${icon('list')}</button>
           <div class="min-w-0 me-auto"><div class="fw-bold mb-0 text-truncate" id="topbar-title">Dashboard</div>
             <div class="text-muted small d-none d-sm-block" id="topbar-subtitle">AI Virtual Office</div></div>
+          <button class="btn btn-sm btn-light border d-none d-sm-inline-flex align-items-center gap-2 text-muted" id="cmd-palette-trigger" title="Quick Search (Ctrl+K)">
+            ${icon('search')} <span class="small">Quick jump…</span> <kbd class="bg-white text-muted border px-1 rounded" style="font-size:10px">Ctrl+K</kbd>
+          </button>
           <span class="aio-ws-pill" id="ws-indicator" title="Realtime connection"><span class="aio-ws-dot"></span><span class="aio-ws-label">Connecting…</span></span>
           <button class="btn btn-sm btn-light position-relative" id="notif-toggle" title="Notifications" aria-label="Notifications">
             <i class="bi bi-bell"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" id="notif-badge">0</span>
@@ -152,6 +155,7 @@ function renderShell() {
   };
   app.querySelector('#sidebar-logout').addEventListener('click', (e) => doLogout(e.currentTarget));
   app.querySelector('#topbar-logout').addEventListener('click', (e) => doLogout(e.currentTarget));
+  app.querySelector('#cmd-palette-trigger')?.addEventListener('click', openCommandPalette);
 
   app.querySelector('#notif-toggle').addEventListener('click', () => setDrawerOpen(!drawerOpen));
   app.querySelector('#drawer-close').addEventListener('click', () => setDrawerOpen(false));
@@ -319,6 +323,68 @@ function wireGlobalEvents() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && getToken()) loadGlobalState();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && getToken()) {
+      e.preventDefault();
+      openCommandPalette();
+    }
+  });
+}
+
+async function openCommandPalette() {
+  if (document.getElementById('cmd-palette-input')) {
+    document.getElementById('cmd-palette-input').focus();
+    return;
+  }
+  const [empRes, projRes, taskRes] = await Promise.all([
+    store.get('employees')?.length ? Promise.resolve({ items: store.get('employees') }) : api.list('/employees').catch(() => ({ items: [] })),
+    store.get('projects')?.length ? Promise.resolve({ items: store.get('projects') }) : api.list('/projects').catch(() => ({ items: [] })),
+    api.list('/tasks').catch(() => ({ items: [] })),
+  ]);
+  const entries = [
+    ...NAV_ITEMS.map((n) => ({ kind: 'Page', label: n.title, sub: `#${n.href}`, icon: `bi ${n.icon}`, run: () => navigate(n.href) })),
+    ...(projRes.items || []).map((p) => ({ kind: 'Project', label: p.name, sub: `${p.project_code || ''} · ${p.status}`, icon: 'bi bi-folder2-open', run: () => navigate(`/projects/${p.id}`) })),
+    ...(taskRes.items || []).slice(0, 60).map((t) => ({ kind: 'Task', label: `#${t.id} ${t.title}`, sub: t.status, icon: 'bi bi-list-check', run: () => navigate(`/tasks?focus=${t.id}`) })),
+    ...(empRes.items || []).map((e) => ({ kind: 'Employee', label: e.name, sub: `${e.designation || ''} · ${e.status}`, icon: 'bi bi-person', run: () => openEmployeeDetail(e.id) })),
+  ];
+
+  modal({
+    title: 'Quick Jump (Ctrl+K)',
+    size: 'md',
+    backdrop: true,
+    centered: false,
+    body: `<input id="cmd-palette-input" class="form-control mb-2" placeholder="Type a page, project, task, or employee name…">
+      <div id="cmd-palette-results" class="list-group list-group-flush" style="max-height:360px;overflow:auto"></div>`,
+    onMount(el, { close }) {
+      const input = el.querySelector('#cmd-palette-input');
+      const box = el.querySelector('#cmd-palette-results');
+      let current = [];
+      const render = (q = '') => {
+        const s = q.trim().toLowerCase();
+        current = (s ? entries.filter((x) => `${x.kind} ${x.label} ${x.sub}`.toLowerCase().includes(s)) : entries).slice(0, 14);
+        box.innerHTML = current.length
+          ? current.map((x, idx) => `<button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2" data-cmd-idx="${idx}">
+              <i class="${esc(x.icon)} text-primary"></i>
+              <div class="min-w-0 flex-grow-1 text-start"><div class="small fw-semibold text-truncate">${esc(x.label)}</div>
+                <div class="text-muted" style="font-size:11px">${esc(x.sub)}</div></div>
+              <span class="badge bg-light text-dark border">${esc(x.kind)}</span></button>`).join('')
+          : '<div class="text-center text-muted small py-4">No matching items</div>';
+      };
+      render();
+      setTimeout(() => input.focus(), 120);
+      input.addEventListener('input', () => render(input.value));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && current.length) { e.preventDefault(); close(); current[0].run(); }
+      });
+      box.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-cmd-idx]');
+        if (!row) return;
+        const picked = current[Number(row.dataset.cmdIdx)];
+        if (picked) { close(); picked.run(); }
+      });
+    },
   });
 }
 

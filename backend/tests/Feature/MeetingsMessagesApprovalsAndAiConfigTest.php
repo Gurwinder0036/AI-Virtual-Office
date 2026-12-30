@@ -31,6 +31,15 @@ class MeetingsMessagesApprovalsAndAiConfigTest extends FeatureTestCase
             'z' => (float) $agent->position_z,
         ])->assertOk()->assertJsonPath('data.agent_id', $agent->id);
 
+        $this->postJson("/api/office/agents/{$agent->id}/move", [
+            'target' => 'break',
+        ])->assertOk()->assertJsonPath('data.destination_label', 'Break Room');
+        $this->assertOfficeBroadcast('agent.movement_started');
+
+        $this->postJson("/api/office/agents/{$agent->id}/move", [
+            'target' => 'desk',
+        ])->assertOk();
+
         $this->getJson('/api/office/events?limit=20')->assertOk();
     }
 

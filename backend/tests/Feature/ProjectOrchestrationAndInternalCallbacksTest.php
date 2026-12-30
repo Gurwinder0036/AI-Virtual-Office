@@ -229,6 +229,10 @@ class ProjectOrchestrationAndInternalCallbacksTest extends FeatureTestCase
         $reportMd = app(ProjectOrchestrator::class)->compileProjectReport($project->id);
         $this->assertStringContainsString('Final Report', $reportMd);
         $this->assertSame('REVIEW', $project->fresh()->status);
+
+        $this->get("/api/projects/{$project->id}/report/download")
+            ->assertOk()
+            ->assertSee('Final Report');
         $this->assertDatabaseHas('approvals', [
             'project_id' => $project->id,
             'type' => 'project_delivery',

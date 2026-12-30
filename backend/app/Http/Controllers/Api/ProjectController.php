@@ -135,6 +135,19 @@ class ProjectController extends Controller
         ]]);
     }
 
+    public function downloadReport(Project $project)
+    {
+        $report = trim((string) ($project->final_report ?? ''));
+        if ($report === '') {
+            abort(404, 'Final report has not been compiled yet.');
+        }
+        $filename = ($project->project_code ?: 'project-' . $project->id) . '-final-report.md';
+        return response($report, 200, [
+            'Content-Type' => 'text/markdown; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . addslashes($filename) . '"',
+        ]);
+    }
+
     public function attachments(Project $project)
     {
         $files = ProjectAttachment::where('project_id', $project->id)->orderByDesc('id')->get();

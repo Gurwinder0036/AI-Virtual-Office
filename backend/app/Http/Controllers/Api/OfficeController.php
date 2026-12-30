@@ -73,4 +73,53 @@ class OfficeController extends Controller
             'animation_state' => $agent->animation_state,
         ]]);
     }
+
+    public function moveAgent(Request $request, Agent $agent)
+    {
+        $data = $request->validate([
+            'target' => ['nullable', 'string', 'in:desk,break,reception,meeting'],
+            'x' => ['nullable', 'numeric'],
+            'z' => ['nullable', 'numeric'],
+            'label' => ['nullable', 'string', 'max:120'],
+            'next_animation' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        if (! $agent->is_online || $agent->runtime_state === 'stopped') {
+            return response()->json(['message' => 'Cannot move an offline or stopped employee.'], 422);
+        }
+
+        $target = $data['target'] ?? null;
+        $x = $data['x'] ?? null;
+        $z = $data['z'] ?? null;
+        $label = $data['label'] ?? null;
+        $nextAnimation = $data['next_animation'] ?? 'IDLE';
+
+        if ($target === 'desk') {
+            $loc = $agent->office_location_id ? OfficeLocation::find($agent->office_location_id) : null;
+            if (! $loc) {
+                return response()->json(['message' => 'Employee does not have an assigned workstation.'], 422);
+            }
+            $x = (float) $loc->x;
+            $z = (float) $loc->z;
+            $label = $label ?? $loc->name;
+            $nextAnimation = $data['next_animation'] ?? 'IDLE';
+        } elseif (in_array($target, ['break', 'reception', 'meeting'], true)) {
+            $type = $target === 'break' ? 'break_seat' : ($target === 'meeting' ? 'meeting_seat' : 'reception');
+            $locs = OfficeLocation::query()->where('type', $type)->where('is_active', true)->orderBy('id')->get();
+            if ($locs->isEmpty()) {
+                return response()->json(['message' => "No active {$target} locations configured."], 422);
+            }
+            $loc = $locs[$agent->id % $locs->count()];
+            $x = (float) $loc->x;
+            $z = (float) $loc->z;
+            $label = $label ?? ($target === 'break' ? 'Break Room' : ($target === 'meeting' ? 'Meeting Room' : 'Reception'));
+            $nextAnimation = $data['next_animation'] ?? ($target === 'break' ? 'WAITING' : ($target === 'meeting' ? 'MEETING' : 'IDLE'));
+        } elseif ($x === null || $z === null) {
+            return response()->json(['message' => 'Specify either a target zone (desk, break, reception, meeting) or x/z coordinates.'], 422);
+        }
+
+        $movement = $this->office->moveAgent($agent, (float) $x, (float) $z, $label, $nextAnimation);
+
+        return response()->json(['data' => $movement]);
+    }
 }

@@ -12,7 +12,11 @@ export async function renderEmployees(mount) {
   mount.innerHTML = `<div class="page-container">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <div><h4 class="fw-bold mb-0">Employees</h4><div class="text-muted small">Your AI workforce · roles, skills, tools and runtime controls</div></div>
-      <button class="btn btn-primary btn-sm" id="emp-create">${icon('person-plus')} Create Employee</button>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-success btn-sm" id="emp-bulk-start">${icon('play-circle')} Start All</button>
+        <button class="btn btn-outline-warning btn-sm" id="emp-bulk-pause">${icon('pause-circle')} Pause All</button>
+        <button class="btn btn-primary btn-sm" id="emp-create">${icon('person-plus')} Create Employee</button>
+      </div>
     </div>
     <div class="card border-0 shadow-sm mb-3"><div class="card-body p-3 d-flex flex-wrap gap-2 align-items-center">
       <div class="input-group input-group-sm" style="max-width:260px"><span class="input-group-text">${icon('search')}</span>
@@ -34,6 +38,8 @@ export async function renderEmployees(mount) {
   mount.querySelector('#emp-status').addEventListener('change', (e) => { state.status = e.target.value; state.page = 1; load(); });
   mount.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view; load(); }));
   mount.querySelector('#emp-create').addEventListener('click', () => openEmployeeModal(null, load));
+  mount.querySelector('#emp-bulk-start').addEventListener('click', () => bulkControl('start', mount.querySelector('#emp-bulk-start')));
+  mount.querySelector('#emp-bulk-pause').addEventListener('click', () => bulkControl('pause', mount.querySelector('#emp-bulk-pause')));
   mount.querySelector('#emp-content').addEventListener('click', handleAction);
 
   unsub = store.on('realtime:event', (e) => {
@@ -42,6 +48,25 @@ export async function renderEmployees(mount) {
 
   await Promise.all([loadDepartments(), load()]);
   return { cleanup: () => unsub?.() };
+}
+
+async function bulkControl(action, btn) {
+  if (action === 'pause') {
+    const ok = await confirmDialog({ title: 'Pause all employees?', message: 'Pause runtime execution for the filtered employees?', confirmText: 'Pause All', danger: false });
+    if (!ok) return;
+  }
+  btn.disabled = true;
+  try {
+    const payload = { action };
+    if (state.department_id) payload.department_id = Number(state.department_id);
+    const res = await api.post('/employees/bulk-control', payload);
+    toast(`${titleCase(action)} applied to ${res?.updated ?? 0} employee(s)`, 'success');
+    load();
+  } catch (err) {
+    showError(err, `Bulk ${action}`);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function loadDepartments() {

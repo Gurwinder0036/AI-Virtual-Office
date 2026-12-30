@@ -166,7 +166,10 @@ function timelineHtml(tasks, p) {
 
 function reportHtml(p) {
   return `<div class="card border-0 shadow-sm"><div class="card-body">
-    <h6 class="fw-bold">Final CEO Report</h6>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Final CEO Report</h6>
+      ${p.final_report ? `<button class="btn btn-sm btn-outline-primary" data-report-download="${p.id}">${icon('download')} Download Report (.md)</button>` : ''}
+    </div>
     ${p.final_report ? `<div class="aio-markdown">${safeMarkdown(p.final_report)}</div>` : emptyState('No final report yet', 'The AI Manager compiles a report after all tasks complete.', 'bi-file-earmark-text')}
     ${p.deliverables?.length ? `<h6 class="fw-semibold mt-4">Project Deliverables</h6>
       <ul class="small">${(Array.isArray(p.deliverables) ? p.deliverables : []).map((d) => `<li>${esc(typeof d === 'string' ? d : (d.name || d.path || 'Deliverable'))}</li>`).join('')}</ul>` : ''}
@@ -247,6 +250,12 @@ async function handleClick(e) {
       toast(`Task ${action} applied`, 'success');
       load(projectData.id);
     } catch (err) { showError(err, `Task ${action}`); }
+    return;
+  }
+  const repDl = e.target.closest('[data-report-download]');
+  if (repDl && projectData) {
+    try { await api.download(`/api/projects/${projectData.id}/report/download`, `${projectData.project_code || 'project'}-final-report.md`); toast('Report download started', 'success'); }
+    catch (err) { showError(err, 'Download report'); }
     return;
   }
   const dl = e.target.closest('[data-attachment-download]');

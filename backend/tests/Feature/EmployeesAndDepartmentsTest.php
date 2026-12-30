@@ -119,5 +119,23 @@ class EmployeesAndDepartmentsTest extends FeatureTestCase
         $this->getJson("/api/employees/{$agent->id}/activity")
             ->assertOk()
             ->assertJsonStructure(['data' => ['agent_id', 'logs', 'tasks']]);
+
+        // Bulk runtime control across a department.
+        $deptId = $agent->department_id;
+        $this->postJson('/api/employees/bulk-control', [
+            'action' => 'pause',
+            'department_id' => $deptId,
+        ])->assertOk()
+            ->assertJsonPath('data.action', 'pause');
+
+        $this->assertSame('paused', $agent->fresh()->runtime_state);
+
+        $this->postJson('/api/employees/bulk-control', [
+            'action' => 'start',
+            'department_id' => $deptId,
+        ])->assertOk()
+            ->assertJsonPath('data.action', 'start');
+
+        $this->assertSame('running', $agent->fresh()->runtime_state);
     }
 }

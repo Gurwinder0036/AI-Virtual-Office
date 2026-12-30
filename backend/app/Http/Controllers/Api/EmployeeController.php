@@ -138,6 +138,31 @@ class EmployeeController extends Controller
         ]]);
     }
 
+    public function bulkControl(Request $request)
+    {
+        $data = $request->validate([
+            'action' => ['required', 'string', 'in:start,pause,resume,stop'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
+        ]);
+        $query = Agent::query()->orderBy('id');
+        if (! empty($data['department_id'])) {
+            $query->where('department_id', (int) $data['department_id']);
+        }
+        $agents = $query->get();
+        $engineReachable = false;
+        foreach ($agents as $agent) {
+            $res = $this->runtime->control($agent, $data['action']);
+            if (! empty($res['engine_reachable'])) {
+                $engineReachable = true;
+            }
+        }
+        return response()->json(['data' => [
+            'action' => $data['action'],
+            'updated' => $agents->count(),
+            'engine_reachable' => $engineReachable,
+        ]]);
+    }
+
     public function sendMessage(Request $request, Agent $agent)
     {
         $data = $request->validate([

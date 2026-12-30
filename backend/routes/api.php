@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Employees / Agents
     Route::get('/employees', [EmployeeController::class, 'index']);
     Route::post('/employees', [EmployeeController::class, 'store'])->middleware('role:ceo,administrator');
+    Route::post('/employees/bulk-control', [EmployeeController::class, 'bulkControl'])->middleware('role:ceo,administrator');
     Route::get('/employees/tool-catalog', [EmployeeController::class, 'toolCatalog']);
     Route::get('/employees/{agent}', [EmployeeController::class, 'show']);
     Route::put('/employees/{agent}', [EmployeeController::class, 'update'])->middleware('role:ceo,administrator');
@@ -70,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/projects/{project}/approve', [ProjectController::class, 'approve'])->middleware('role:ceo');
     Route::post('/projects/{project}/reject', [ProjectController::class, 'reject'])->middleware('role:ceo');
     Route::get('/projects/{project}/reports', [ProjectController::class, 'reports']);
+    Route::get('/projects/{project}/report/download', [ProjectController::class, 'downloadReport']);
     Route::get('/projects/{project}/attachments', [ProjectController::class, 'attachments']);
     Route::post('/projects/{project}/attachments', [ProjectController::class, 'uploadAttachment'])->middleware('role:ceo');
     Route::get('/projects/{project}/attachments/{attachment}/download', [ProjectController::class, 'downloadAttachment']);
@@ -103,6 +105,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/office/positions', [OfficeController::class, 'positions']);
     Route::get('/office/events', [OfficeController::class, 'events']);
     Route::post('/office/movement-completed', [OfficeController::class, 'movementCompleted']);
+    Route::post('/office/agents/{agent}/move', [OfficeController::class, 'moveAgent'])->middleware('role:ceo,administrator');
 
     // Messages / communication
     Route::get('/messages', [MessageController::class, 'index']);
