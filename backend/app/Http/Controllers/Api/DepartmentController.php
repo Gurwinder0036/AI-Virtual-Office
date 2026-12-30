@@ -52,7 +52,7 @@ class DepartmentController extends Controller
     private function validated(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:120', 'unique:departments,name,' . ($id ?? 'NULL')],
+            'name' => [$id ? 'sometimes' : 'required', 'string', 'max:120', 'unique:departments,name,' . ($id ?? 'NULL')],
             'slug' => ['nullable', 'string', 'max:120', 'unique:departments,slug,' . ($id ?? 'NULL')],
             'code' => ['nullable', 'string', 'max:40', 'unique:departments,code,' . ($id ?? 'NULL')],
             'description' => ['nullable', 'string'],

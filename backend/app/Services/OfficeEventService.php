@@ -273,7 +273,7 @@ class OfficeEventService
             return ['min_x' => $o['x'] - $o['width'] / 2 - 0.35, 'max_x' => $o['x'] + $o['width'] / 2 + 0.35, 'min_z' => $o['z'] - $o['depth'] / 2 - 0.35, 'max_z' => $o['z'] + $o['depth'] / 2 + 0.35];
         }, $this->obstacles());
 
-        $blocked = function (int $cx, int $cz) use ($obstacles, $minX, $minZ): bool {
+        $blocked = function (int $cx, int $cz) use ($obstacles, $minX, $minZ, $cell): bool {
             $wx = $minX + $cx * $cell;
             $wz = $minZ + $cz * $cell;
             foreach ($obstacles as $o) {
