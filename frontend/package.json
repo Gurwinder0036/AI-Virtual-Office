@@ -1,0 +1,22 @@
+{
+  "name": "ai-virtual-office-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bootstrap 5 + Three.js SaaS frontend for AI Virtual Office",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "laravel-echo": "^1.18.0",
+    "pusher-js": "^8.4.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

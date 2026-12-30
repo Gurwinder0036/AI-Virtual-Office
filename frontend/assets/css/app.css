@@ -1,0 +1,37 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+@import "./ui.css";
+@import "./office.css";
+
+:root {
+  --aio-sidebar: #0f172a;
+  --aio-sidebar-hover: #1e293b;
+  --aio-accent: #6366f1;
+  --aio-bg: #f1f5f9;
+  --aio-ink: #0f172a;
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--aio-bg);
+  color: var(--aio-ink);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; }
+button, input, select, textarea { font-family: inherit; }
+.min-w-0 { min-width: 0; }
+.text-purple { color: #7c3aed !important; }
+.bg-purple-subtle { background-color: #f3e8ff !important; }
+.bg-purple { background-color: #7c3aed !important; }
+.border-purple { border-color: #7c3aed !important; }
+.bg-purple-subtle.text-purple { color: #7c3aed !important; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

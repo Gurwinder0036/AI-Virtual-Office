@@ -1,0 +1,37 @@
+# Environment files (keep .env.example)
+.env
+.env.*
+!.env.example
+agent-engine/.env
+agent-engine/.env.*
+!agent-engine/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Dependencies & virtual environments
+node_modules/
+vendor/
+agent-engine/.venv/
+.venv/
+
+# Python caches & test artifacts
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime logs, storage & Redis persistence
+infrastructure/logs/*.log
+infrastructure/redis/**/*.aof
+infrastructure/redis/**/*.rdb
+infrastructure/redis/*.aof
+infrastructure/redis/*.rdb
+storage/agent-workspaces/
+storage/project-files/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
