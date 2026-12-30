@@ -1,0 +1,9 @@
+CEO (full access: projects, tasks, approvals, AI providers/routing, meetings, messages):
+Email: ceo@example.com
+Password: CeoLocal!2026
+
+Administrator (departments, employees, analytics, logs, settings; restricted from CEO-only actions):
+Email: admin@example.com
+Password: AdminLocal!2026
+
+App URL: http://127.0.0.1:8000
