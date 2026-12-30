@@ -88,7 +88,7 @@ function renderShell() {
           <button class="btn btn-sm btn-link text-white ms-auto d-lg-none" id="sidebar-close" aria-label="Close menu">${icon('x-lg')}</button>
         </div>
         <nav class="aio-nav flex-grow-1 px-2 py-2" id="aio-nav">
-          ${NAV_ITEMS.map((item) => `<a href="#${item.path}" class="aio-nav-link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none" data-nav="${item.name}">
+          ${NAV_ITEMS.map((item) => `<a href="#${item.href}" class="aio-nav-link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none" data-nav="${item.name}">
             <i class="bi ${item.icon}"></i><span class="flex-grow-1">${esc(item.title)}</span>
             ${item.name === 'approvals' ? '<span class="badge rounded-pill text-bg-warning d-none" id="nav-badge-approvals">0</span>' : ''}
             ${item.name === 'communication' ? '<span class="badge rounded-pill text-bg-danger d-none" id="nav-badge-messages">0</span>' : ''}

@@ -1,19 +1,19 @@
 import { store } from './store.js';
 
 const ROUTES = [
-  { name: 'dashboard', path: /^\/?$/, title: 'Dashboard', icon: 'bi-speedometer2' },
-  { name: 'office', path: /^\/office(?:\/.*)?$/, title: '3D Virtual Office', icon: 'bi-buildings' },
-  { name: 'employees', path: /^\/employees(?:\/.*)?$/, title: 'Employees', icon: 'bi-people' },
-  { name: 'projects', path: /^\/projects$/, title: 'Projects', icon: 'bi-folder2-open' },
-  { name: 'projectDetail', path: /^\/projects\/(\d+)(?:\/(.*))?$/, title: 'Project Detail', icon: 'bi-kanban' },
-  { name: 'tasks', path: /^\/tasks(?:\/.*)?$/, title: 'Tasks & Kanban', icon: 'bi-list-check' },
-  { name: 'approvals', path: /^\/approvals$/, title: 'Approvals', icon: 'bi-patch-check' },
-  { name: 'communication', path: /^\/communication(?:\/.*)?$/, title: 'Communication', icon: 'bi-chat-dots' },
-  { name: 'meetings', path: /^\/meetings(?:\/.*)?$/, title: 'Meetings', icon: 'bi-camera-video' },
-  { name: 'providers', path: /^\/providers$/, title: 'AI Providers & Routing', icon: 'bi-cpu' },
-  { name: 'analytics', path: /^\/analytics$/, title: 'Analytics', icon: 'bi-bar-chart-line' },
-  { name: 'logs', path: /^\/logs(?:\/.*)?$/, title: 'Execution Logs', icon: 'bi-journal-code' },
-  { name: 'settings', path: /^\/settings$/, title: 'Settings', icon: 'bi-gear' },
+  { name: 'dashboard', path: /^\/?$/, href: '/', title: 'Dashboard', icon: 'bi-speedometer2' },
+  { name: 'office', path: /^\/office(?:\/.*)?$/, href: '/office', title: '3D Virtual Office', icon: 'bi-buildings' },
+  { name: 'employees', path: /^\/employees(?:\/.*)?$/, href: '/employees', title: 'Employees', icon: 'bi-people' },
+  { name: 'projects', path: /^\/projects$/, href: '/projects', title: 'Projects', icon: 'bi-folder2-open' },
+  { name: 'projectDetail', path: /^\/projects\/(\d+)(?:\/(.*))?$/, href: '/projects', title: 'Project Detail', icon: 'bi-kanban' },
+  { name: 'tasks', path: /^\/tasks(?:\/.*)?$/, href: '/tasks', title: 'Tasks & Kanban', icon: 'bi-list-check' },
+  { name: 'approvals', path: /^\/approvals$/, href: '/approvals', title: 'Approvals', icon: 'bi-patch-check' },
+  { name: 'communication', path: /^\/communication(?:\/.*)?$/, href: '/communication', title: 'Communication', icon: 'bi-chat-dots' },
+  { name: 'meetings', path: /^\/meetings(?:\/.*)?$/, href: '/meetings', title: 'Meetings', icon: 'bi-camera-video' },
+  { name: 'providers', path: /^\/providers$/, href: '/providers', title: 'AI Providers & Routing', icon: 'bi-cpu' },
+  { name: 'analytics', path: /^\/analytics$/, href: '/analytics', title: 'Analytics', icon: 'bi-bar-chart-line' },
+  { name: 'logs', path: /^\/logs(?:\/.*)?$/, href: '/logs', title: 'Execution Logs', icon: 'bi-journal-code' },
+  { name: 'settings', path: /^\/settings$/, href: '/settings', title: 'Settings', icon: 'bi-gear' },
 ];
 
 export const NAV_ITEMS = ROUTES.filter((r) => r.name !== 'projectDetail');
